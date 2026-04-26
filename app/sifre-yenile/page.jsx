@@ -1,55 +1,56 @@
 "use client";
 
-import React, { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function SifreYenilePage() {
+function SifreYenileContent() {
   const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  const token = searchParams.get("token") || "";
 
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  async function resetPassword() {
-    const response = await fetch("/api/auth/reset-password", {
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    const res = await fetch("/api/auth/sifre-yenile", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        token,
-        password,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, password }),
     });
 
-    const data = await response.json();
-    setMessage(data.message);
+    const data = await res.json();
+    setMessage(data.message || data.error || "İşlem tamamlandı");
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-stone-100 p-4">
-      <div className="bg-white p-8 rounded-3xl shadow max-w-md w-full">
-        <h1 className="text-3xl font-black mb-4">Yeni Şifre Belirle</h1>
+    <main style={{ maxWidth: 420, margin: "60px auto", padding: 20 }}>
+      <h1>Şifre Yenile</h1>
 
+      <form onSubmit={handleSubmit}>
         <input
           type="password"
+          placeholder="Yeni şifre"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="Yeni şifre"
-          className="border p-3 rounded-xl w-full mb-4"
+          required
+          style={{ width: "100%", padding: 12, marginBottom: 12 }}
         />
 
-        <button
-          onClick={resetPassword}
-          className="bg-black text-white p-3 rounded-xl w-full font-bold"
-        >
+        <button type="submit" style={{ width: "100%", padding: 12 }}>
           Şifreyi Güncelle
         </button>
+      </form>
 
-        {message ? (
-          <p className="mt-4 text-center font-bold">{message}</p>
-        ) : null}
-      </div>
+      {message && <p>{message}</p>}
     </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div>Yükleniyor...</div>}>
+      <SifreYenileContent />
+    </Suspense>
   );
 }
