@@ -10,10 +10,8 @@ export async function GET() {
     return NextResponse.json(orders);
   } catch (error) {
     console.error("ORDERS_GET_ERROR:", error);
-    return NextResponse.json(
-      { error: "Siparişler alınamadı" },
-      { status: 500 }
-    );
+
+    return NextResponse.json([]);
   }
 }
 
